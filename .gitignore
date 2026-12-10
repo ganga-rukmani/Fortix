@@ -1,0 +1,12 @@
+# secrets
+.env
+
+# build output and dependencies
+node_modules/
+target/
+dist/
+
+# IDE and system files
+.idea/
+.DS_Store
+Thumbs.db
