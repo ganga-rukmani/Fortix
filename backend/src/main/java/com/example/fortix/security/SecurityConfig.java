@@ -25,6 +25,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/documents/upload")
     .hasAnyRole("SYSTEM_ADMIN", "DOCUMENT_MANAGER", "AUTHORIZED_OFFICER")
                 .requestMatchers("/api/audit-logs").hasAnyRole("SYSTEM_ADMIN", "AUDITOR")
+                .requestMatchers("/api/users/**").hasRole("SYSTEM_ADMIN")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
             .build();
