@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom'
 import Login from './pages/Login'
 import Upload from './pages/Upload'
 import Documents from './pages/Documents'
+import AuditLogs from './pages/AuditLogs'
 
 function Home() {
   if (!sessionStorage.getItem('token')) return <Navigate to="/login" />
@@ -11,12 +12,15 @@ function Home() {
     window.location.href = '/login'
   }
 
+  const link = 'block text-blue-700 underline'
+
   return (
-    <div className="p-6">
+    <div className="space-y-3 p-6">
       <h1 className="text-2xl font-bold">Dashboard</h1>
-      <Link to="/upload" className="mt-4 block text-blue-700 underline">Upload document</Link>
-      <Link to="/documents" className="block text-blue-700 underline">View documents</Link>
-      <button onClick={logout} className="mt-4 text-blue-700 underline">Log out</button>
+      <Link to="/upload" className={link}>Upload document</Link>
+      <Link to="/documents" className={link}>View documents</Link>
+      <Link to="/audit" className={link}>Audit logs</Link>
+      <button onClick={logout} className={link}>Log out</button>
     </div>
   )
 }
@@ -29,6 +33,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/upload" element={<Upload />} />
         <Route path="/documents" element={<Documents />} />
+        <Route path="/audit" element={<AuditLogs />} />
       </Routes>
     </BrowserRouter>
   )
