@@ -22,6 +22,8 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/login", "/error").permitAll()
+                .requestMatchers("/api/documents/upload")
+    .hasAnyRole("SYSTEM_ADMIN", "DOCUMENT_MANAGER", "AUTHORIZED_OFFICER")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
             .build();
