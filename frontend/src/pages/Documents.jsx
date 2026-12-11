@@ -25,7 +25,14 @@ export default function Documents() {
       setError('Download failed')
     }
   }
-
+  async function verify(doc) {
+  try {
+    const { data } = await api.post(`/integrity/${doc.id}`)
+    alert(`${doc.code}: ${data.result}`)
+  } catch {
+    alert('Verification failed or not permitted')
+  }
+}
   return (
     <div className="p-6">
       <Link to="/" className="text-blue-700 underline">Back</Link>
@@ -45,6 +52,7 @@ export default function Documents() {
                 <td className="py-2">{d.code}</td><td>{d.title}</td>
                 <td>{d.category}</td><td>{d.sensitivity}</td>
                 <td><button onClick={() => download(d)} className="text-blue-700 underline">Download</button></td>
+                <td><button onClick={() => verify(d)} className="ml-3 text-blue-700 underline">Verify</button></td>
               </tr>
             ))}
           </tbody>

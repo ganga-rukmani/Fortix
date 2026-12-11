@@ -1,6 +1,7 @@
 package com.example.fortix.documents;
 
 import com.example.fortix.audit.AuditService;
+import com.example.fortix.integrity.LedgerService;
 import com.example.fortix.storage.EncryptionService;
 import io.minio.*;
 import java.nio.charset.StandardCharsets;
@@ -35,14 +36,17 @@ public class DocumentController {
     private final MinioClient minio;
     private final EncryptionService encryption;
     private final AuditService audit;
+    private final LedgerService ledger;
     private final String bucket;
 
     public DocumentController(JdbcClient db, MinioClient minio, EncryptionService encryption,
-                              AuditService audit, @Value("${app.minio.bucket}") String bucket) {
+                              AuditService audit, LedgerService ledger,
+                              @Value("${app.minio.bucket}") String bucket) {
         this.db = db;
         this.minio = minio;
         this.encryption = encryption;
         this.audit = audit;
+        this.ledger = ledger;
         this.bucket = bucket;
     }
 
@@ -114,6 +118,7 @@ public class DocumentController {
         minio.putObject(PutObjectArgs.builder().bucket(bucket).object(objectKey)
             .data(encrypted.data(), encrypted.data().length).build());
 
+        ledger.record(documentId, hash);
         audit.log(auth.getName(), "UPLOAD", documentId, "SUCCESS");
         return Map.of("id", documentId, "code", code, "sha256", hash);
     }
