@@ -1,5 +1,6 @@
 package com.example.fortix.auth;
 
+import com.example.fortix.audit.AuditService;
 import com.example.fortix.users.*;
 import java.time.Instant;
 import java.util.Map;
@@ -20,11 +21,14 @@ public class AuthController {
     private final UserRepository users;
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
+    private final AuditService audit;
 
-    public AuthController(UserRepository users, PasswordEncoder passwords, JwtEncoder jwt) {
+    public AuthController(UserRepository users, PasswordEncoder passwords,
+                          JwtEncoder jwt, AuditService audit) {
         this.users = users;
         this.passwords = passwords;
         this.jwt = jwt;
+        this.audit = audit;
     }
 
     @PostMapping("/login")
@@ -33,7 +37,13 @@ public class AuthController {
             .filter(User::isActive)
             .filter(u -> req.password() != null
                     && passwords.matches(req.password(), u.getPasswordHash()))
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+            .orElse(null);
+
+        if (user == null) {
+            audit.log(req.username(), "LOGIN", null, "FAILED");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        audit.log(user.getUsername(), "LOGIN", null, "SUCCESS");
 
         var claims = JwtClaimsSet.builder()
             .subject(user.getUsername())
