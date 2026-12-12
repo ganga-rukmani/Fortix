@@ -28,10 +28,14 @@ public class DocumentController {
         "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "jpg", "image/jpeg", "jpeg", "image/jpeg", "png", "image/png");
 
-    private static final String VISIBLE = """
-        (? OR d.uploaded_by = (SELECT id FROM users WHERE username = ?)
-           OR d.sensitivity_level IN ('PUBLIC','INTERNAL'))""";
-
+        private static final String VISIBLE = """
+        (? OR EXISTS (SELECT 1 FROM users me WHERE me.username = ? AND (
+            d.uploaded_by = me.id
+            OR d.sensitivity_level IN ('PUBLIC','INTERNAL')
+            OR EXISTS (SELECT 1 FROM document_shares s
+                       WHERE s.document_id = d.id AND s.shared_with = me.id
+                         AND (s.expires_at IS NULL OR s.expires_at > now())))))""";
+                         
     private final JdbcClient db;
     private final MinioClient minio;
     private final EncryptionService encryption;
