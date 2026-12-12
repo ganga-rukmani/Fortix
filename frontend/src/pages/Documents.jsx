@@ -85,6 +85,7 @@ export default function Documents() {
                   <button onClick={() => verify(d)} className={action}>Verify</button>
                   <button onClick={() => share(d)} className={action}>Share</button>
                   <button onClick={() => unshare(d)} className={action}>Unshare</button>
+                  <Link to={`/documents/${d.id}/versions`} className={action}>Versions</Link>
                 </td>
               </tr>
             ))}

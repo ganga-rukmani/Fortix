@@ -4,6 +4,7 @@ import Upload from './pages/Upload'
 import Documents from './pages/Documents'
 import AuditLogs from './pages/AuditLogs'
 import Users from './pages/Users'
+import Versions from './pages/Versions'
 
 function Home() {
   if (!sessionStorage.getItem('token')) return <Navigate to="/login" />
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/upload" element={<Upload />} />
         <Route path="/documents" element={<Documents />} />
+        <Route path="/documents/:id/versions" element={<Versions />} />
         <Route path="/audit" element={<AuditLogs />} />
         <Route path="/users" element={<Users />} />
       </Routes>
