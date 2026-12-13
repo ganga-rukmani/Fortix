@@ -5,13 +5,14 @@ import api from '../services/api'
 export default function Documents() {
   const [docs, setDocs] = useState([])
   const [q, setQ] = useState('')
+  const [tick, setTick] = useState(0)
   const [error, setError] = useState('')
 
   useEffect(() => {
     api.get('/documents', { params: { q } })
       .then((res) => { setDocs(res.data); setError('') })
       .catch(() => setError('Could not load documents. Try logging in again.'))
-  }, [q])
+  }, [q, tick])
 
   async function download(doc) {
     try {
@@ -60,6 +61,16 @@ export default function Documents() {
     }
   }
 
+  async function submitReview(doc) {
+    try {
+      await api.post(`/documents/${doc.id}/submit-review`)
+      alert('Submitted for review')
+      setTick(tick + 1)
+    } catch {
+      alert('Could not submit. Only draft or rejected documents can be submitted, by their owner.')
+    }
+  }
+
   const action = 'ml-3 text-blue-700 underline'
 
   return (
@@ -73,18 +84,19 @@ export default function Documents() {
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
-            <tr><th>Reference</th><th>Title</th><th>Category</th><th>Sensitivity</th><th></th></tr>
+            <tr><th>Reference</th><th>Title</th><th>Category</th><th>Sensitivity</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
             {docs.map((d) => (
               <tr key={d.id} className="border-t">
                 <td className="py-2">{d.code}</td><td>{d.title}</td>
-                <td>{d.category}</td><td>{d.sensitivity}</td>
+                <td>{d.category}</td><td>{d.sensitivity}</td><td>{d.status}</td>
                 <td className="whitespace-nowrap">
                   <button onClick={() => download(d)} className="text-blue-700 underline">Download</button>
                   <button onClick={() => verify(d)} className={action}>Verify</button>
                   <button onClick={() => share(d)} className={action}>Share</button>
                   <button onClick={() => unshare(d)} className={action}>Unshare</button>
+                  <button onClick={() => submitReview(d)} className={action}>Submit for review</button>
                   <Link to={`/documents/${d.id}/versions`} className={action}>Versions</Link>
                 </td>
               </tr>

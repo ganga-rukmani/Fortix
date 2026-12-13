@@ -132,7 +132,7 @@ public class DocumentController {
                                           Authentication auth) {
         String sql = """
             SELECT d.id, d.document_code AS code, d.title, c.name AS category,
-                   d.sensitivity_level AS sensitivity, v.original_filename AS filename
+                   d.sensitivity_level AS sensitivity, d.status, v.original_filename AS filename
             FROM documents d
             JOIN categories c ON c.id = d.category_id
             JOIN document_versions v ON v.id = d.current_version_id

@@ -1,4 +1,4 @@
-package com.example.fortix.sharing;
+package com.example.fortix.shares;
 
 import com.example.fortix.audit.AuditService;
 import java.time.OffsetDateTime;
